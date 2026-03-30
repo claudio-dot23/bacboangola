@@ -1,0 +1,196 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA PRO | BACBO OFFICIAL</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Plus+Jakarta+Sans:wght@200;400;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --p-blue: #0066ff; --p-black: #020202; --p-error: #ff3333; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--p-black); color: #fff; overflow-x: hidden; margin: 0; }
+        .font-luxury { font-family: 'Syncopate', sans-serif; letter-spacing: 0.2em; }
+        
+        .glass-panel { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(40px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .premium-border { position: relative; background: rgba(0,0,0,0.8); border-radius: 24px; }
+        .premium-border::before { content: ""; position: absolute; inset: -2px; background: conic-gradient(from 0deg, transparent, var(--p-blue), transparent, #fff, transparent); border-radius: 26px; z-index: -1; animation: rotate 6s linear infinite; }
+        
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        .loader-spin { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--p-blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; border: 1px solid var(--p-error) !important; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+        
+        /* Estilo para botão desativado */
+        button:disabled { opacity: 0.3; cursor: not-allowed; filter: grayscale(1); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <main class="max-w-[1400px] mx-auto px-6 py-12 relative z-10">
+        <nav class="flex justify-between items-center mb-16">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center">
+                    <div class="w-6 h-6 bg-blue-600 rounded-sm rotate-45"></div>
+                </div>
+                <span class="font-luxury text-sm uppercase">BACBO<br><span class="font-bold text-blue-500">OFFICIAL</span></span>
+            </div>
+        </nav>
+
+        <div class="grid lg:grid-cols-12 gap-16 items-center">
+            <div class="lg:col-span-7 space-y-8">
+                <h1 class="text-6xl md:text-8xl font-extrabold leading-[0.9] tracking-tighter">O CÓDIGO DO <br> <span class="text-blue-500 italic uppercase">Sucesso</span></h1>
+                <p class="text-xl text-gray-400 max-w-xl font-light">Tecnologia de Inteligência Preditiva aplicada para resultados imediatos.</p>
+            </div>
+
+            <div class="lg:col-span-5 relative">
+                <div class="premium-border">
+                    <div class="glass-panel p-8 rounded-[24px]">
+                        <h3 class="text-2xl font-bold mb-6">Acesso Gold</h3>
+                        
+                        <form id="apexForm" class="space-y-4">
+                            <input type="text" id="userName" required class="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 focus:outline-none focus:border-blue-500 transition-all" placeholder="Seu Nome Completo">
+                            <input type="email" id="userEmail" required class="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 focus:outline-none focus:border-blue-500 transition-all" placeholder="Seu melhor e-mail">
+
+                            <div id="btnTransfer" onclick="startPaymentFlow()" class="w-full bg-blue-600/10 border border-blue-500/50 rounded-2xl p-6 flex flex-col items-center gap-2 cursor-pointer hover:bg-blue-600/20 transition-all relative">
+                                <div id="transferContent" class="flex flex-col items-center gap-2">
+                                    <span class="text-2xl">🏦</span>
+                                    <span class="text-[10px] font-black uppercase tracking-widest">Transferência Bancária</span>
+                                </div>
+                                <div id="transferLoader" class="hidden flex flex-col items-center gap-2">
+                                    <div class="loader-spin"></div>
+                                    <span class="text-[10px] uppercase font-bold text-blue-400">Processando...</span>
+                                </div>
+                            </div>
+
+                            <div id="ibanBox" class="hidden animate-fadeIn space-y-2">
+                                <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
+                                    <p class="text-[10px] text-gray-500 uppercase font-bold">IBAN para depósito</p>
+                                    <p class="text-sm font-mono text-blue-300 select-all">AO06042000000000077967191</p>
+                                    <p class="text-[9px] text-gray-400 mt-2 italic">obs: só transferência kwik</p>
+                                </div>
+
+                                <div id="uploadBox" onclick="document.getElementById('fileInput').click()" class="w-full bg-white/5 border border-dashed border-white/20 rounded-xl p-4 flex flex-col items-center cursor-pointer hover:border-blue-500 transition-all">
+                                    <span id="uploadText" class="text-[10px] font-bold uppercase tracking-widest">Upload Comprovante aqui</span>
+                                    <input type="file" id="fileInput" class="hidden" accept="image/*,.pdf">
+                                    <div id="fileLoader" class="hidden mt-2 flex flex-col items-center gap-1">
+                                        <div class="loader-spin"></div>
+                                        <span class="text-[8px] uppercase">Analisando Comprovante...</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center pt-4 border-t border-white/10">
+                                <p class="text-3xl font-black text-green-400">5.000 Kz</p>
+                                <button type="submit" id="mainSubmit" disabled class="bg-white text-black font-black px-8 py-4 rounded-2xl hover:bg-blue-500 hover:text-white transition-all uppercase text-xs tracking-widest">ATIVAR AGORA</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="finalOverlay" class="fixed inset-0 z-[100] bg-black/95 hidden flex items-center justify-center p-6 text-center">
+        <div class="space-y-6">
+            <div id="finalLoader" class="loader-spin w-16 h-16 mx-auto"></div>
+            <h2 id="finalStatus" class="font-luxury text-2xl uppercase tracking-tighter">Sua compra está pendente...</h2>
+            <p id="finalSubtext" class="text-gray-500 text-sm">Aguardando confirmação do sistema.</p>
+        </div>
+    </div>
+
+    <script>
+        let step1Complete = false;
+        let fileValidated = false;
+        const mainSubmit = document.getElementById('mainSubmit');
+
+        function checkFormCompletion() {
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            
+            // O botão só habilita se tiver nome, email e comprovante validado pela "IA"
+            if(name.length > 2 && email.includes('@') && fileValidated) {
+                mainSubmit.disabled = false;
+            } else {
+                mainSubmit.disabled = true;
+            }
+        }
+
+        // Monitorar inputs de texto
+        document.getElementById('userName').addEventListener('input', checkFormCompletion);
+        document.getElementById('userEmail').addEventListener('input', checkFormCompletion);
+
+        function startPaymentFlow() {
+            if(step1Complete) return;
+            const content = document.getElementById('transferContent');
+            const loader = document.getElementById('transferLoader');
+            
+            content.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                document.getElementById('ibanBox').classList.remove('hidden');
+                step1Complete = true;
+            }, 2000);
+        }
+
+        document.getElementById('fileInput').onchange = function(e) {
+            const file = e.target.files[0];
+            const uploadBox = document.getElementById('uploadBox');
+            const uploadText = document.getElementById('uploadText');
+            const fileLoader = document.getElementById('fileLoader');
+
+            if (file) {
+                uploadText.classList.add('hidden');
+                fileLoader.classList.remove('hidden');
+                uploadBox.classList.remove('error-shake');
+                fileValidated = false; 
+                checkFormCompletion();
+
+                setTimeout(() => {
+                    fileLoader.classList.add('hidden');
+                    if (file.type.includes('image') || file.type.includes('pdf')) {
+                        uploadText.innerText = "✅ Comprovante Válido";
+                        uploadText.classList.remove('hidden');
+                        uploadBox.style.borderColor = "#00ff88";
+                        fileValidated = true;
+                    } else {
+                        uploadText.innerText = "❌ Arquivo Inválido!";
+                        uploadText.classList.remove('hidden');
+                        uploadBox.classList.add('error-shake');
+                        fileValidated = false;
+                    }
+                    // Após 5 segundos de análise, checa se libera o botão
+                    checkFormCompletion();
+                }, 5000);
+            }
+        };
+
+        document.getElementById('apexForm').onsubmit = function(e) {
+            e.preventDefault();
+            const overlay = document.getElementById('finalOverlay');
+            const status = document.getElementById('finalStatus');
+            const subtext = document.getElementById('finalSubtext');
+            const loader = document.getElementById('finalLoader');
+
+            overlay.classList.remove('hidden');
+
+            setTimeout(() => {
+                status.innerText = "Parabéns! Compra Concluída.";
+                subtext.innerText = "Seu produto esta sendo enviado pra vc, Obrigado.";
+                loader.innerHTML = "✅";
+                loader.classList.remove('loader-spin');
+                loader.style.fontSize = "40px";
+                
+                setTimeout(() => { location.reload(); }, 5000);
+            }, 3000);
+        };
+    </script>
+</body>
+</html>
